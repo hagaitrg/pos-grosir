@@ -124,4 +124,12 @@ class CashTransaction extends Model
     {
         return $query->where('status', CashTransactionStatus::Posted);
     }
+
+    /**
+     * Determine whether this cash transaction originated from a Sale record.
+     */
+    public function isLinkedToSale(): bool
+    {
+        return $this->reference_type === (new Sale)->getMorphClass() && $this->reference_id !== null;
+    }
 }

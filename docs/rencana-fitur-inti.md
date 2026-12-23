@@ -318,10 +318,10 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
   - Metode bayar di luar `cash` / `bank_transfer` ditolak validasi.
 
 ### Langkah 5 — CRUD Pemasukan & Pengeluaran Kas (Void + Input Ulang)
-- [ ] Implementasikan `RecordCashTransactionAction` dan `VoidCashTransactionAction` (dengan guard keras: transaksi kas yang `reference_type` mengarah ke `Sale` tidak dapat di-void langsung dari menu Kas).
-- [ ] Buat `CashTransactionPolicy`, FormRequest (`StoreCashTransactionRequest`, `VoidCashTransactionRequest`), `CashTransactionController`, dan `VoidCashTransactionController`.
-- [ ] Buat halaman Inertia React untuk Arus Kas (filter masuk/keluar, metode Tunai/Transfer Bank, kategori kas, badge status `Posted`/`Voided`, tombol tambah & void dengan alasan).
-- [ ] **Test Pest**:
+- [x] Implementasikan `RecordCashTransactionAction` dan `VoidCashTransactionAction` (dengan guard keras: transaksi kas yang `reference_type` mengarah ke `Sale` tidak dapat di-void langsung dari menu Kas).
+- [x] Buat `CashTransactionPolicy`, FormRequest (`StoreCashTransactionRequest`, `VoidCashTransactionRequest`), `CashTransactionController`, dan `VoidCashTransactionController`.
+- [x] Buat halaman Inertia React untuk Arus Kas (filter masuk/keluar, metode Tunai/Transfer Bank, kategori kas, badge status `Posted`/`Voided`, tombol tambah & void dengan alasan).
+- [x] **Test Pest**:
   - Admin & Super Admin bisa mencatat pemasukan manual dan pengeluaran (operasional vs kulakan stok) dalam integer Rupiah > 0.
   - Void kas manual berhasil mencatat `voided_at`, `voided_by`, `void_reason` tanpa menghapus record.
   - Upaya void transaksi kas yang berasal dari `Sale` lewat menu kas ditolak.

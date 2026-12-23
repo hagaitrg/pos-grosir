@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Master\CashCategoryController;
 use App\Http\Controllers\Master\CategoryController;
 use App\Http\Controllers\Master\SupplierController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceHistoryController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\VoidCashTransactionController;
 use App\Http\Controllers\VoidSaleController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +43,10 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
     Route::resource('sales', SaleController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('sales/{sale}/void', VoidSaleController::class)->name('sales.void');
+
+    Route::get('cash-transactions', [CashTransactionController::class, 'index'])->name('cash-transactions.index');
+    Route::post('cash-transactions', [CashTransactionController::class, 'store'])->name('cash-transactions.store');
+    Route::post('cash-transactions/{cashTransaction}/void', VoidCashTransactionController::class)->name('cash-transactions.void');
 });
 
 require __DIR__.'/settings.php';
