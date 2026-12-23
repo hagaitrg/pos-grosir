@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\CashTransactionController;
+use App\Http\Controllers\DailyReconciliationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\CashCategoryController;
 use App\Http\Controllers\Master\CategoryController;
@@ -50,6 +51,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::get('cash-transactions', [CashTransactionController::class, 'index'])->name('cash-transactions.index');
     Route::post('cash-transactions', [CashTransactionController::class, 'store'])->name('cash-transactions.store');
     Route::post('cash-transactions/{cashTransaction}/void', VoidCashTransactionController::class)->name('cash-transactions.void');
+
+    Route::get('reconciliations', [DailyReconciliationController::class, 'index'])->name('reconciliations.index');
+    Route::post('reconciliations', [DailyReconciliationController::class, 'store'])->name('reconciliations.store');
 });
 
 require __DIR__.'/settings.php';

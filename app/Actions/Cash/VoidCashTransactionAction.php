@@ -5,11 +5,16 @@ namespace App\Actions\Cash;
 use App\Enums\CashTransactionStatus;
 use App\Models\CashTransaction;
 use App\Models\User;
+use App\Services\DailyReconciliationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class VoidCashTransactionAction
 {
+    public function __construct(
+        private readonly DailyReconciliationService $reconciliationService,
+    ) {}
+
     /**
      * Void a manual cash transaction while blocking direct voiding of sale-linked cash entries.
      *
@@ -42,6 +47,8 @@ class VoidCashTransactionAction
                     'void_reason' => 'Transaksi kas ini sudah pernah dibatalkan (void).',
                 ]);
             }
+
+            $this->reconciliationService->assertDateOpenForActor($locked->transacted_at, $actor, 'void_reason');
 
             $locked->status = CashTransactionStatus::Voided;
             $locked->voided_at = now()->toImmutable();

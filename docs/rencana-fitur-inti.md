@@ -340,12 +340,12 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
   - Pengujian batas waktu WIB (mis. `23:55 WIB` vs `00:05 WIB`) masuk ke hari, minggu, bulan, dan tahun yang benar.
 
 ### Langkah 7 — Rekonsiliasi / Balance Check Akhir Hari (End-of-Day) & Command Audit
-- [ ] Buat migration & Model + Factory untuk `DailyReconciliation` serta Enum `ReconciliationStatus` (`Balanced`, `Over`, `Short`).
-- [ ] Implementasikan `DailyReconciliationService` (hitung balance stok per barang + hitung balance kas tunai `Kas Awal + Masuk Tunai - Keluar Tunai` vs fisik laci, plus ringkasan Transfer Bank).
-- [ ] Buat `DailyReconciliationPolicy`, FormRequest, `DailyReconciliationController`, dan UI Tutup Buku Harian (`/reconciliations`).
-- [ ] Buat Artisan command `pos:check-balance` dan `pos:verify-stock-ledger`.
-- [ ] Tambahkan proteksi agar transaksi/void pada `business_date` yang sudah tutup buku ditolak untuk Admin (atau hanya diizinkan oleh Super Admin dengan catatan audit).
-- [ ] **Test Pest**:
+- [x] Buat migration & Model + Factory untuk `DailyReconciliation` serta Enum `ReconciliationStatus` (`Balanced`, `Over`, `Short`).
+- [x] Implementasikan `DailyReconciliationService` (hitung balance stok per barang + hitung balance kas tunai `Kas Awal + Masuk Tunai - Keluar Tunai` vs fisik laci, plus ringkasan Transfer Bank).
+- [x] Buat `DailyReconciliationPolicy`, FormRequest, `DailyReconciliationController`, dan UI Tutup Buku Harian (`/reconciliations`).
+- [x] Buat Artisan command `pos:check-balance` dan `pos:verify-stock-ledger`.
+- [x] Tambahkan proteksi agar transaksi/void pada `business_date` yang sudah tutup buku ditolak untuk Admin (atau hanya diizinkan oleh Super Admin dengan catatan audit).
+- [x] **Test Pest**:
   - Perhitungan balance kas menghasilkan status `balanced` (selisih `0`), `over` (selisih `+`), dan `short` (selisih `-`).
   - Mutasi transfer bank tidak mengacaukan perhitungan kas fisik laci tunai.
   - Tutup buku ganda pada tanggal yang sama ditolak.

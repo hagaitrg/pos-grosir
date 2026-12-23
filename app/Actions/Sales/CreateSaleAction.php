@@ -15,6 +15,7 @@ use App\Models\ProductUnit;
 use App\Models\Sale;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\DailyReconciliationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +39,7 @@ class CreateSaleAction
 {
     public function __construct(
         private readonly RecordStockMovementAction $recordStockMovement,
+        private readonly DailyReconciliationService $reconciliationService,
     ) {}
 
     /**
@@ -59,6 +61,7 @@ class CreateSaleAction
         $soldAt = isset($data['sold_at']) && $data['sold_at'] !== ''
             ? CarbonImmutable::parse($data['sold_at'])
             : now()->toImmutable();
+        $this->reconciliationService->assertDateOpenForActor($soldAt, $actor, 'sold_at');
         $discount = (int) ($data['discount'] ?? 0);
 
         if ($discount < 0) {

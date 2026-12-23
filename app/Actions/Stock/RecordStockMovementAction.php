@@ -8,6 +8,7 @@ use App\Models\ProductUnit;
 use App\Models\StockMovement;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\DailyReconciliationService;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,10 @@ use Illuminate\Validation\ValidationException;
 
 class RecordStockMovementAction
 {
+    public function __construct(
+        private readonly DailyReconciliationService $reconciliationService,
+    ) {}
+
     /**
      * Record an atomic stock movement and update the product's base-unit stock.
      *
@@ -33,6 +38,8 @@ class RecordStockMovementAction
         ?CarbonInterface $occurredAt = null,
     ): StockMovement {
         $this->validateQuantity($type, $inputQuantity);
+
+        $this->reconciliationService->assertDateOpenForActor($occurredAt ?? now(), $actor, 'occurred_at');
 
         if ($productUnit !== null && $productUnit->product_id !== $product->id) {
             throw ValidationException::withMessages([
