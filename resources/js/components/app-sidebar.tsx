@@ -5,6 +5,7 @@ import {
     Package,
     Scale,
     ShieldCheck,
+    ShoppingCart,
     Tags,
     Truck,
     Users,
@@ -25,11 +26,13 @@ import {
 import { dashboard } from '@/routes';
 import { index as adminPermissionsIndex } from '@/routes/admin/permissions';
 import { index as adminUsersIndex } from '@/routes/admin/users';
+import { index as cashTransactionsIndex } from '@/routes/cash-transactions';
 import { index as masterCashCategoriesIndex } from '@/routes/master/cash-categories';
 import { index as masterCategoriesIndex } from '@/routes/master/categories';
 import { index as masterSuppliersIndex } from '@/routes/master/suppliers';
 import { index as masterUnitsIndex } from '@/routes/master/units';
 import { index as productsIndex } from '@/routes/products';
+import { index as salesIndex } from '@/routes/sales';
 import { index as stockMovementsIndex } from '@/routes/stock-movements';
 import type { NavItem } from '@/types';
 
@@ -38,6 +41,8 @@ export function AppSidebar() {
     const permissions = auth?.permissions ?? [];
     const canManageProducts = permissions.includes('manage_products');
     const canManageStock = permissions.includes('manage_stock');
+    const canManageSales = permissions.includes('manage_sales');
+    const canManageCashFlows = permissions.includes('manage_cash_flows');
     const canManageMasterData = permissions.includes('manage_master_data');
     const canManageUsers = permissions.includes('manage_users');
     const canManagePermissions = permissions.includes('manage_permissions');
@@ -51,6 +56,24 @@ export function AppSidebar() {
     ];
 
     const operationalNavItems: NavItem[] = [
+        ...(canManageSales
+            ? [
+                  {
+                      title: 'Penjualan',
+                      href: salesIndex(),
+                      icon: ShoppingCart,
+                  },
+              ]
+            : []),
+        ...(canManageCashFlows
+            ? [
+                  {
+                      title: 'Arus Kas',
+                      href: cashTransactionsIndex(),
+                      icon: Wallet,
+                  },
+              ]
+            : []),
         ...(canManageProducts
             ? [
                   {
