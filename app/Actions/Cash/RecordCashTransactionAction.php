@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Models\CashCategory;
 use App\Models\CashTransaction;
 use App\Models\User;
+use App\Services\DailyReconciliationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +25,10 @@ use Illuminate\Validation\ValidationException;
  */
 class RecordCashTransactionAction
 {
+    public function __construct(
+        private readonly DailyReconciliationService $reconciliationService,
+    ) {}
+
     /**
      * Record a manual cash inflow or outflow transaction in the cash ledger.
      *
@@ -40,6 +45,8 @@ class RecordCashTransactionAction
         $transactedAt = isset($data['transacted_at']) && $data['transacted_at'] !== ''
             ? CarbonImmutable::parse($data['transacted_at'])
             : now()->toImmutable();
+
+        $this->reconciliationService->assertDateOpenForActor($transactedAt, $actor, 'transacted_at');
 
         if ($amount <= 0) {
             throw ValidationException::withMessages([

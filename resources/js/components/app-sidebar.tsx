@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowLeftRight,
+    BarChart3,
+    ClipboardCheck,
     LayoutGrid,
     Package,
     Scale,
@@ -32,6 +34,8 @@ import { index as masterCategoriesIndex } from '@/routes/master/categories';
 import { index as masterSuppliersIndex } from '@/routes/master/suppliers';
 import { index as masterUnitsIndex } from '@/routes/master/units';
 import { index as productsIndex } from '@/routes/products';
+import { index as reconciliationsIndex } from '@/routes/reconciliations';
+import { index as reportsIndex } from '@/routes/reports';
 import { index as salesIndex } from '@/routes/sales';
 import { index as stockMovementsIndex } from '@/routes/stock-movements';
 import type { NavItem } from '@/types';
@@ -39,10 +43,14 @@ import type { NavItem } from '@/types';
 export function AppSidebar() {
     const { auth } = usePage().props;
     const permissions = auth?.permissions ?? [];
+    const canViewReports = permissions.includes('view_reports');
     const canManageProducts = permissions.includes('manage_products');
     const canManageStock = permissions.includes('manage_stock');
     const canManageSales = permissions.includes('manage_sales');
     const canManageCashFlows = permissions.includes('manage_cash_flows');
+    const canManageReconciliation = permissions.includes(
+        'manage_reconciliation',
+    );
     const canManageMasterData = permissions.includes('manage_master_data');
     const canManageUsers = permissions.includes('manage_users');
     const canManagePermissions = permissions.includes('manage_permissions');
@@ -53,6 +61,15 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+        ...(canViewReports
+            ? [
+                  {
+                      title: 'Laporan',
+                      href: reportsIndex(),
+                      icon: BarChart3,
+                  },
+              ]
+            : []),
     ];
 
     const operationalNavItems: NavItem[] = [
@@ -89,6 +106,15 @@ export function AppSidebar() {
                       title: 'Mutasi Stok',
                       href: stockMovementsIndex(),
                       icon: ArrowLeftRight,
+                  },
+              ]
+            : []),
+        ...(canManageReconciliation
+            ? [
+                  {
+                      title: 'Tutup Buku',
+                      href: reconciliationsIndex(),
+                      icon: ClipboardCheck,
                   },
               ]
             : []),

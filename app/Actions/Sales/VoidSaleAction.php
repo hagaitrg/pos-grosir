@@ -10,6 +10,7 @@ use App\Models\CashTransaction;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\User;
+use App\Services\DailyReconciliationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,6 +18,7 @@ class VoidSaleAction
 {
     public function __construct(
         private readonly RecordStockMovementAction $recordStockMovement,
+        private readonly DailyReconciliationService $reconciliationService,
     ) {}
 
     /**
@@ -46,6 +48,8 @@ class VoidSaleAction
                     'void_reason' => 'Transaksi penjualan ini sudah pernah dibatalkan (void).',
                 ]);
             }
+
+            $this->reconciliationService->assertDateOpenForActor($lockedSale->sold_at, $actor, 'void_reason');
 
             $voidedAt = now()->toImmutable();
 

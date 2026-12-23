@@ -328,24 +328,24 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
   - Tidak ada route edit/update pada transaksi kas yang sudah posted.
 
 ### Langkah 6 — Dashboard & Rekap Periode (Hari, Minggu, Bulan, Tahun)
-- [ ] Implementasikan `ReportSummaryService` untuk menghitung:
+- [x] Implementasikan `ReportSummaryService` untuk menghitung:
   - **Ringkasan Hari Ini (WIB)**: Penjualan hari ini, Pemasukan hari ini, Pengeluaran hari ini, dan Keuntungan hari ini (`Laba Kotor Penjualan + Pemasukan Lain yang Affects Profit - Pengeluaran Operasional yang Affects Profit`).
   - **Total Pengeluaran per Periode**: Hari ini, Minggu ini, Bulan ini, dan Tahun ini (serta breakdown Tunai vs Transfer Bank dan kategori pengeluaran).
   - **Laporan Periode (`/reports`)**: filter harian, mingguan, bulanan, tahunan atau rentang tanggal custom + rincian penjualan, arus kas, dan mutasi stok.
-- [ ] Bangun `DashboardController` & `ReportController`, perbarui `resources/js/pages/dashboard.tsx` dan buat `resources/js/pages/reports/index.tsx`.
-- [ ] **Test Pest**:
+- [x] Bangun `DashboardController` & `ReportController`, perbarui `resources/js/pages/dashboard.tsx` dan buat `resources/js/pages/reports/index.tsx`.
+- [x] **Test Pest**:
   - Perhitungan penjualan, pemasukan, pengeluaran, dan keuntungan hari ini akurat tanpa double-count kas penjualan.
   - Kulakan stok memengaruhi total **Pengeluaran** kas hari/minggu/bulan/tahun, tetapi tidak mengurangi **Keuntungan** operasional secara keliru.
   - Transaksi dengan status `voided` tidak masuk ke total penjualan, pemasukan, pengeluaran, maupun keuntungan.
   - Pengujian batas waktu WIB (mis. `23:55 WIB` vs `00:05 WIB`) masuk ke hari, minggu, bulan, dan tahun yang benar.
 
 ### Langkah 7 — Rekonsiliasi / Balance Check Akhir Hari (End-of-Day) & Command Audit
-- [ ] Buat migration & Model + Factory untuk `DailyReconciliation` serta Enum `ReconciliationStatus` (`Balanced`, `Over`, `Short`).
-- [ ] Implementasikan `DailyReconciliationService` (hitung balance stok per barang + hitung balance kas tunai `Kas Awal + Masuk Tunai - Keluar Tunai` vs fisik laci, plus ringkasan Transfer Bank).
-- [ ] Buat `DailyReconciliationPolicy`, FormRequest, `DailyReconciliationController`, dan UI Tutup Buku Harian (`/reconciliations`).
-- [ ] Buat Artisan command `pos:check-balance` dan `pos:verify-stock-ledger`.
-- [ ] Tambahkan proteksi agar transaksi/void pada `business_date` yang sudah tutup buku ditolak untuk Admin (atau hanya diizinkan oleh Super Admin dengan catatan audit).
-- [ ] **Test Pest**:
+- [x] Buat migration & Model + Factory untuk `DailyReconciliation` serta Enum `ReconciliationStatus` (`Balanced`, `Over`, `Short`).
+- [x] Implementasikan `DailyReconciliationService` (hitung balance stok per barang + hitung balance kas tunai `Kas Awal + Masuk Tunai - Keluar Tunai` vs fisik laci, plus ringkasan Transfer Bank).
+- [x] Buat `DailyReconciliationPolicy`, FormRequest, `DailyReconciliationController`, dan UI Tutup Buku Harian (`/reconciliations`).
+- [x] Buat Artisan command `pos:check-balance` dan `pos:verify-stock-ledger`.
+- [x] Tambahkan proteksi agar transaksi/void pada `business_date` yang sudah tutup buku ditolak untuk Admin (atau hanya diizinkan oleh Super Admin dengan catatan audit).
+- [x] **Test Pest**:
   - Perhitungan balance kas menghasilkan status `balanced` (selisih `0`), `over` (selisih `+`), dan `short` (selisih `-`).
   - Mutasi transfer bank tidak mengacaukan perhitungan kas fisik laci tunai.
   - Tutup buku ganda pada tanggal yang sama ditolak.
