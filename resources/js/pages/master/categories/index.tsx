@@ -1,9 +1,10 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Tags, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
-import Heading from '@/components/heading';
+import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,6 +40,7 @@ export default function CategoriesIndex({ categories }: Props) {
     const canManage =
         auth?.permissions?.includes('manage_master_data') ?? false;
 
+    const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<CategoryRow | null>(null);
     const [deletingItem, setDeletingItem] = useState<CategoryRow | null>(null);
@@ -51,6 +53,24 @@ export default function CategoriesIndex({ categories }: Props) {
             description: '',
             is_active: true,
         });
+
+    const activeCount = categories.filter((c) => c.is_active).length;
+    const inactiveCount = categories.length - activeCount;
+
+    const filteredCategories = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        if (keyword === '') {
+            return categories;
+        }
+
+        return categories.filter(
+            (category) =>
+                category.name.toLowerCase().includes(keyword) ||
+                category.slug.toLowerCase().includes(keyword) ||
+                (category.description ?? '').toLowerCase().includes(keyword),
+        );
+    }, [categories, search]);
 
     function openCreateDialog(): void {
         setEditingItem(null);
@@ -118,72 +138,110 @@ export default function CategoriesIndex({ categories }: Props) {
         <>
             <Head title="Kategori Barang" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Kategori Barang"
-                        description="Kelola pengelompokan produk grosir agar pencarian dan laporan stok lebih rapi."
-                    />
+            <div className="flex flex-1 flex-col gap-6 p-5 md:p-6">
+                <PageHeader
+                    title="Kategori Barang"
+                    description="Kelola pengelompokan produk grosir agar pencarian barang dan laporan stok lebih rapi."
+                    icon={Tags}
+                    tone="mint"
+                    action={
+                        canManage ? (
+                            <Button onClick={openCreateDialog}>
+                                <Plus className="size-4" />
+                                Tambah Kategori
+                            </Button>
+                        ) : undefined
+                    }
+                />
 
-                    {canManage && (
-                        <Button onClick={openCreateDialog}>
-                            <Plus className="size-4" />
-                            Tambah Kategori
-                        </Button>
-                    )}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                        label="Total Kategori"
+                        value={categories.length}
+                        tone="neutral"
+                    />
+                    <StatCard
+                        label="Kategori Aktif"
+                        value={activeCount}
+                        tone="mint"
+                    />
+                    <StatCard
+                        label="Nonaktif"
+                        value={inactiveCount}
+                        tone="rose"
+                    />
                 </div>
 
-                <Card className="py-0">
+                <Card className="gap-0 border-border/80 py-0 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari nama, slug, atau deskripsi..."
+                                className="pl-9"
+                            />
+                        </div>
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                            {filteredCategories.length} data ditampilkan
+                        </span>
+                    </div>
+
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-border/70 bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                        <th className="px-4 py-3">
+                                    <tr className="border-b border-border/70 bg-muted/35 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                        <th className="px-5 py-3">
                                             Nama Kategori
                                         </th>
-                                        <th className="px-4 py-3">Slug</th>
-                                        <th className="px-4 py-3">Deskripsi</th>
-                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-5 py-3">Slug</th>
+                                        <th className="px-5 py-3">Deskripsi</th>
+                                        <th className="px-5 py-3">Status</th>
                                         {canManage && (
-                                            <th className="px-4 py-3 text-right">
+                                            <th className="px-5 py-3 text-right">
                                                 Aksi
                                             </th>
                                         )}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/60">
-                                    {categories.length === 0 ? (
+                                    {filteredCategories.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={canManage ? 5 : 4}
-                                                className="px-4 py-10 text-center text-muted-foreground"
+                                                className="px-5 py-12 text-center text-muted-foreground"
                                             >
-                                                Belum ada kategori barang.
+                                                {categories.length === 0
+                                                    ? 'Belum ada kategori barang.'
+                                                    : 'Tidak ada kategori yang cocok dengan pencarian.'}
                                             </td>
                                         </tr>
                                     ) : (
-                                        categories.map((category) => (
+                                        filteredCategories.map((category) => (
                                             <tr
                                                 key={category.id}
                                                 className="transition-colors hover:bg-muted/30"
                                             >
-                                                <td className="px-4 py-3 font-medium">
+                                                <td className="px-5 py-3.5 font-medium text-foreground">
                                                     {category.name}
                                                 </td>
-                                                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                                                    {category.slug}
+                                                <td className="px-5 py-3.5">
+                                                    <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                                                        {category.slug}
+                                                    </span>
                                                 </td>
-                                                <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
+                                                <td className="max-w-xs truncate px-5 py-3.5 text-muted-foreground">
                                                     {category.description ||
                                                         '-'}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
                                                         variant={
                                                             category.is_active
-                                                                ? 'secondary'
-                                                                : 'outline'
+                                                                ? 'mint'
+                                                                : 'rose'
                                                         }
                                                     >
                                                         {category.is_active
@@ -192,7 +250,7 @@ export default function CategoriesIndex({ categories }: Props) {
                                                     </Badge>
                                                 </td>
                                                 {canManage && (
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <Button
                                                                 variant="outline"
@@ -209,13 +267,14 @@ export default function CategoriesIndex({ categories }: Props) {
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
+                                                                className="hover:border-pastel-rose-border hover:bg-pastel-rose hover:text-pastel-rose-foreground"
                                                                 onClick={() =>
                                                                     setDeletingItem(
                                                                         category,
                                                                     )
                                                                 }
                                                             >
-                                                                <Trash2 className="size-3.5 text-destructive" />
+                                                                <Trash2 className="size-3.5" />
                                                                 Hapus
                                                             </Button>
                                                         </div>

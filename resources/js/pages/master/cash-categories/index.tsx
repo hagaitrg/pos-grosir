@@ -1,9 +1,10 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Lock, Pencil, Plus, Search, Trash2, Wallet } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
-import Heading from '@/components/heading';
+import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,7 +27,13 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
-import { destroy, index, store, update } from '@/routes/master/cash-categories';
+import { cn } from '@/lib/utils';
+import {
+    destroy,
+    index,
+    store,
+    update,
+} from '@/routes/master/cash-categories';
 
 type CashFlowTypeValue = 'in' | 'out';
 
@@ -55,6 +62,10 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
     const canManage =
         auth?.permissions?.includes('manage_master_data') ?? false;
 
+    const [search, setSearch] = useState('');
+    const [typeFilter, setTypeFilter] = useState<'all' | CashFlowTypeValue>(
+        'all',
+    );
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<CashCategoryRow | null>(
         null,
@@ -76,6 +87,26 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
             affects_profit: true,
             is_active: true,
         });
+
+    const incomeCount = cashCategories.filter((c) => c.type === 'in').length;
+    const expenseCount = cashCategories.filter((c) => c.type === 'out').length;
+    const systemCount = cashCategories.filter((c) => c.is_system).length;
+
+    const filteredItems = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        return cashCategories.filter((item) => {
+            if (typeFilter !== 'all' && item.type !== typeFilter) {
+                return false;
+            }
+
+            if (keyword === '') {
+                return true;
+            }
+
+            return item.name.toLowerCase().includes(keyword);
+        });
+    }, [cashCategories, search, typeFilter]);
 
     function openCreateDialog(): void {
         setEditingItem(null);
@@ -147,86 +178,144 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
         <>
             <Head title="Kategori Kas" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Kategori Kas"
-                        description="Pisahkan kategori pemasukan, biaya operasional, dan kulakan stok agar perhitungan keuntungan harian tetap akurat."
-                    />
+            <div className="flex flex-1 flex-col gap-6 p-5 md:p-6">
+                <PageHeader
+                    title="Kategori Kas"
+                    description="Pisahkan kategori pemasukan, biaya operasional, dan kulakan stok agar perhitungan keuntungan harian tetap akurat."
+                    icon={Wallet}
+                    tone="amber"
+                    action={
+                        canManage ? (
+                            <Button onClick={openCreateDialog}>
+                                <Plus className="size-4" />
+                                Tambah Kategori Kas
+                            </Button>
+                        ) : undefined
+                    }
+                />
 
-                    {canManage && (
-                        <Button onClick={openCreateDialog}>
-                            <Plus className="size-4" />
-                            Tambah Kategori Kas
-                        </Button>
-                    )}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                        label="Kategori Pemasukan"
+                        value={incomeCount}
+                        tone="mint"
+                    />
+                    <StatCard
+                        label="Kategori Pengeluaran"
+                        value={expenseCount}
+                        tone="rose"
+                    />
+                    <StatCard
+                        label="Kategori Sistem"
+                        value={systemCount}
+                        hint="Terkunci"
+                        tone="lavender"
+                    />
                 </div>
 
-                <Card className="py-0">
+                <Card className="gap-0 border-border/80 py-0 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari nama kategori kas..."
+                                className="pl-9"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/50 p-1">
+                            {(
+                                [
+                                    { value: 'all', label: 'Semua' },
+                                    { value: 'in', label: 'Pemasukan' },
+                                    { value: 'out', label: 'Pengeluaran' },
+                                ] as const
+                            ).map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    onClick={() => setTypeFilter(option.value)}
+                                    className={cn(
+                                        'rounded-md px-3 py-1 text-xs font-medium transition-colors',
+                                        typeFilter === option.value
+                                            ? 'bg-card text-foreground shadow-xs'
+                                            : 'text-muted-foreground hover:text-foreground',
+                                    )}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-border/70 bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                        <th className="px-4 py-3">
+                                    <tr className="border-b border-border/70 bg-muted/35 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                        <th className="px-5 py-3">
                                             Nama Kategori
                                         </th>
-                                        <th className="px-4 py-3">Jenis</th>
-                                        <th className="px-4 py-3">
+                                        <th className="px-5 py-3">Jenis</th>
+                                        <th className="px-5 py-3">
                                             Pengaruh Laba
                                         </th>
-                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-5 py-3">Status</th>
                                         {canManage && (
-                                            <th className="px-4 py-3 text-right">
+                                            <th className="px-5 py-3 text-right">
                                                 Aksi
                                             </th>
                                         )}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/60">
-                                    {cashCategories.length === 0 ? (
+                                    {filteredItems.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={canManage ? 5 : 4}
-                                                className="px-4 py-10 text-center text-muted-foreground"
+                                                className="px-5 py-12 text-center text-muted-foreground"
                                             >
-                                                Belum ada data kategori kas.
+                                                {cashCategories.length === 0
+                                                    ? 'Belum ada data kategori kas.'
+                                                    : 'Tidak ada kategori kas yang cocok dengan filter.'}
                                             </td>
                                         </tr>
                                     ) : (
-                                        cashCategories.map((item) => (
+                                        filteredItems.map((item) => (
                                             <tr
                                                 key={item.id}
                                                 className="transition-colors hover:bg-muted/30"
                                             >
-                                                <td className="px-4 py-3 font-medium">
+                                                <td className="px-5 py-3.5 font-medium text-foreground">
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <span>{item.name}</span>
                                                         {item.is_system && (
-                                                            <Badge variant="outline">
-                                                                <Lock className="mr-1 size-3" />
+                                                            <Badge variant="lavender">
+                                                                <Lock className="size-3" />
                                                                 Sistem
                                                             </Badge>
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
                                                         variant={
                                                             item.type === 'in'
-                                                                ? 'default'
-                                                                : 'secondary'
+                                                                ? 'mint'
+                                                                : 'rose'
                                                         }
                                                     >
                                                         {typeLabel(item.type)}
                                                     </Badge>
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
                                                         variant={
                                                             item.affects_profit
-                                                                ? 'secondary'
-                                                                : 'outline'
+                                                                ? 'mint'
+                                                                : 'amber'
                                                         }
                                                     >
                                                         {item.affects_profit
@@ -234,12 +323,12 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
                                                             : 'Non-Laba'}
                                                     </Badge>
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
                                                         variant={
                                                             item.is_active
-                                                                ? 'secondary'
-                                                                : 'outline'
+                                                                ? 'mint'
+                                                                : 'rose'
                                                         }
                                                     >
                                                         {item.is_active
@@ -248,7 +337,7 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
                                                     </Badge>
                                                 </td>
                                                 {canManage && (
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <Button
                                                                 variant="outline"
@@ -266,13 +355,14 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
                                                                 <Button
                                                                     variant="outline"
                                                                     size="sm"
+                                                                    className="hover:border-pastel-rose-border hover:bg-pastel-rose hover:text-pastel-rose-foreground"
                                                                     onClick={() =>
                                                                         setDeletingItem(
                                                                             item,
                                                                         )
                                                                     }
                                                                 >
-                                                                    <Trash2 className="size-3.5 text-destructive" />
+                                                                    <Trash2 className="size-3.5" />
                                                                     Hapus
                                                                 </Button>
                                                             )}
@@ -310,10 +400,7 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form
-                        onSubmit={handleSubmit}
-                        className="flex flex-col gap-4"
-                    >
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="cash-category-name">
                                 Nama Kategori
@@ -367,7 +454,7 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
                             <InputError message={errors.type} />
                         </div>
 
-                        <div className="flex items-start gap-2">
+                        <div className="flex items-start gap-2 rounded-lg border border-border/70 bg-muted/30 p-3">
                             <Checkbox
                                 id="cash-category-profit"
                                 checked={data.affects_profit}

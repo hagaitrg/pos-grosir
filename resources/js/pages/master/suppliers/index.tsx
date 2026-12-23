@@ -1,9 +1,10 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2, Truck } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
-import Heading from '@/components/heading';
+import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -40,6 +41,7 @@ export default function SuppliersIndex({ suppliers }: Props) {
     const canManage =
         auth?.permissions?.includes('manage_master_data') ?? false;
 
+    const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<SupplierRow | null>(null);
     const [deletingItem, setDeletingItem] = useState<SupplierRow | null>(null);
@@ -53,6 +55,24 @@ export default function SuppliersIndex({ suppliers }: Props) {
             notes: '',
             is_active: true,
         });
+
+    const activeCount = suppliers.filter((s) => s.is_active).length;
+    const inactiveCount = suppliers.length - activeCount;
+
+    const filteredSuppliers = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        if (keyword === '') {
+            return suppliers;
+        }
+
+        return suppliers.filter(
+            (supplier) =>
+                supplier.name.toLowerCase().includes(keyword) ||
+                (supplier.phone ?? '').toLowerCase().includes(keyword) ||
+                (supplier.address ?? '').toLowerCase().includes(keyword),
+        );
+    }, [suppliers, search]);
 
     function openCreateDialog(): void {
         setEditingItem(null);
@@ -122,75 +142,111 @@ export default function SuppliersIndex({ suppliers }: Props) {
         <>
             <Head title="Supplier" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Supplier"
-                        description="Kelola daftar pemasok barang untuk memudahkan pencatatan barang masuk dan kulakan."
-                    />
+            <div className="flex flex-1 flex-col gap-6 p-5 md:p-6">
+                <PageHeader
+                    title="Supplier"
+                    description="Kelola daftar pemasok barang untuk memudahkan pencatatan barang masuk dan kulakan."
+                    icon={Truck}
+                    tone="sky"
+                    action={
+                        canManage ? (
+                            <Button onClick={openCreateDialog}>
+                                <Plus className="size-4" />
+                                Tambah Supplier
+                            </Button>
+                        ) : undefined
+                    }
+                />
 
-                    {canManage && (
-                        <Button onClick={openCreateDialog}>
-                            <Plus className="size-4" />
-                            Tambah Supplier
-                        </Button>
-                    )}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                        label="Total Supplier"
+                        value={suppliers.length}
+                        tone="neutral"
+                    />
+                    <StatCard
+                        label="Supplier Aktif"
+                        value={activeCount}
+                        tone="mint"
+                    />
+                    <StatCard
+                        label="Nonaktif"
+                        value={inactiveCount}
+                        tone="rose"
+                    />
                 </div>
 
-                <Card className="py-0">
+                <Card className="gap-0 border-border/80 py-0 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari nama, telepon, atau alamat..."
+                                className="pl-9"
+                            />
+                        </div>
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                            {filteredSuppliers.length} data ditampilkan
+                        </span>
+                    </div>
+
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-border/70 bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                        <th className="px-4 py-3">
+                                    <tr className="border-b border-border/70 bg-muted/35 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                        <th className="px-5 py-3">
                                             Nama Supplier
                                         </th>
-                                        <th className="px-4 py-3">Telepon</th>
-                                        <th className="px-4 py-3">Alamat</th>
-                                        <th className="px-4 py-3">Catatan</th>
-                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-5 py-3">Telepon</th>
+                                        <th className="px-5 py-3">Alamat</th>
+                                        <th className="px-5 py-3">Catatan</th>
+                                        <th className="px-5 py-3">Status</th>
                                         {canManage && (
-                                            <th className="px-4 py-3 text-right">
+                                            <th className="px-5 py-3 text-right">
                                                 Aksi
                                             </th>
                                         )}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/60">
-                                    {suppliers.length === 0 ? (
+                                    {filteredSuppliers.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={canManage ? 6 : 5}
-                                                className="px-4 py-10 text-center text-muted-foreground"
+                                                className="px-5 py-12 text-center text-muted-foreground"
                                             >
-                                                Belum ada data supplier.
+                                                {suppliers.length === 0
+                                                    ? 'Belum ada data supplier.'
+                                                    : 'Tidak ada supplier yang cocok dengan pencarian.'}
                                             </td>
                                         </tr>
                                     ) : (
-                                        suppliers.map((supplier) => (
+                                        filteredSuppliers.map((supplier) => (
                                             <tr
                                                 key={supplier.id}
                                                 className="transition-colors hover:bg-muted/30"
                                             >
-                                                <td className="px-4 py-3 font-medium">
+                                                <td className="px-5 py-3.5 font-medium text-foreground">
                                                     {supplier.name}
                                                 </td>
-                                                <td className="px-4 py-3 text-muted-foreground">
+                                                <td className="px-5 py-3.5 text-muted-foreground tabular-nums">
                                                     {supplier.phone || '-'}
                                                 </td>
-                                                <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
+                                                <td className="max-w-xs truncate px-5 py-3.5 text-muted-foreground">
                                                     {supplier.address || '-'}
                                                 </td>
-                                                <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
+                                                <td className="max-w-xs truncate px-5 py-3.5 text-muted-foreground">
                                                     {supplier.notes || '-'}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
                                                         variant={
                                                             supplier.is_active
-                                                                ? 'secondary'
-                                                                : 'outline'
+                                                                ? 'mint'
+                                                                : 'rose'
                                                         }
                                                     >
                                                         {supplier.is_active
@@ -199,7 +255,7 @@ export default function SuppliersIndex({ suppliers }: Props) {
                                                     </Badge>
                                                 </td>
                                                 {canManage && (
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <Button
                                                                 variant="outline"
@@ -216,13 +272,14 @@ export default function SuppliersIndex({ suppliers }: Props) {
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
+                                                                className="hover:border-pastel-rose-border hover:bg-pastel-rose hover:text-pastel-rose-foreground"
                                                                 onClick={() =>
                                                                     setDeletingItem(
                                                                         supplier,
                                                                     )
                                                                 }
                                                             >
-                                                                <Trash2 className="size-3.5 text-destructive" />
+                                                                <Trash2 className="size-3.5" />
                                                                 Hapus
                                                             </Button>
                                                         </div>

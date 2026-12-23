@@ -1,10 +1,11 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Power } from 'lucide-react';
+import { Pencil, Plus, Power, Search, Users } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
-import Heading from '@/components/heading';
+import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
 import PasswordInput from '@/components/password-input';
+import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,6 +27,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import { useInitials } from '@/hooks/use-initials';
+import { cn } from '@/lib/utils';
 import { index, store, toggleActive, update } from '@/routes/admin/users';
 import type { UserRole } from '@/types';
 
@@ -52,11 +55,14 @@ type Props = {
 
 export default function UsersIndex({ users, roles }: Props) {
     const { auth } = usePage().props;
+    const getInitials = useInitials();
     const isCurrentSuperAdmin = auth.user.role === 'super_admin';
     const selectableRoles = isCurrentSuperAdmin
         ? roles
         : roles.filter((role) => role.value === 'admin');
 
+    const [search, setSearch] = useState('');
+    const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<UserRow | null>(null);
     const [togglingId, setTogglingId] = useState<number | null>(null);
@@ -75,6 +81,28 @@ export default function UsersIndex({ users, roles }: Props) {
             password: '',
             password_confirmation: '',
         });
+
+    const activeCount = users.filter((u) => u.is_active).length;
+    const inactiveCount = users.length - activeCount;
+
+    const filteredUsers = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        return users.filter((user) => {
+            if (roleFilter !== 'all' && user.role !== roleFilter) {
+                return false;
+            }
+
+            if (keyword === '') {
+                return true;
+            }
+
+            return (
+                user.name.toLowerCase().includes(keyword) ||
+                user.email.toLowerCase().includes(keyword)
+            );
+        });
+    }, [users, search, roleFilter]);
 
     function openCreateDialog(): void {
         setEditingUser(null);
@@ -143,46 +171,106 @@ export default function UsersIndex({ users, roles }: Props) {
         <>
             <Head title="Manajemen User" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Manajemen User"
-                        description="Tambah akun Admin baru, perbarui data pengguna, atau nonaktifkan akses akun tanpa menghapus histori transaksi."
-                    />
+            <div className="flex flex-1 flex-col gap-6 p-5 md:p-6">
+                <PageHeader
+                    title="Manajemen User"
+                    description="Tambah akun Admin baru, perbarui data pengguna, atau nonaktifkan akses akun tanpa menghapus histori transaksi."
+                    icon={Users}
+                    tone="lavender"
+                    action={
+                        <Button onClick={openCreateDialog}>
+                            <Plus className="size-4" />
+                            Tambah User
+                        </Button>
+                    }
+                />
 
-                    <Button onClick={openCreateDialog}>
-                        <Plus className="size-4" />
-                        Tambah User
-                    </Button>
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                        label="Total Pengguna"
+                        value={users.length}
+                        tone="neutral"
+                    />
+                    <StatCard
+                        label="Akun Aktif"
+                        value={activeCount}
+                        tone="mint"
+                    />
+                    <StatCard
+                        label="Akun Nonaktif"
+                        value={inactiveCount}
+                        tone="rose"
+                    />
                 </div>
 
-                <Card className="py-0">
+                <Card className="gap-0 border-border/80 py-0 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari nama atau email..."
+                                className="pl-9"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/50 p-1">
+                            {(
+                                [
+                                    { value: 'all', label: 'Semua' },
+                                    {
+                                        value: 'super_admin',
+                                        label: 'Super Admin',
+                                    },
+                                    { value: 'admin', label: 'Admin' },
+                                ] as const
+                            ).map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    onClick={() => setRoleFilter(option.value)}
+                                    className={cn(
+                                        'rounded-md px-3 py-1 text-xs font-medium transition-colors',
+                                        roleFilter === option.value
+                                            ? 'bg-card text-foreground shadow-xs'
+                                            : 'text-muted-foreground hover:text-foreground',
+                                    )}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-border/70 bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                        <th className="px-4 py-3">Nama</th>
-                                        <th className="px-4 py-3">Email</th>
-                                        <th className="px-4 py-3">Role</th>
-                                        <th className="px-4 py-3">Status</th>
-                                        <th className="px-4 py-3 text-right">
+                                    <tr className="border-b border-border/70 bg-muted/35 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                        <th className="px-5 py-3">Pengguna</th>
+                                        <th className="px-5 py-3">Email</th>
+                                        <th className="px-5 py-3">Role</th>
+                                        <th className="px-5 py-3">Status</th>
+                                        <th className="px-5 py-3 text-right">
                                             Aksi
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/60">
-                                    {users.length === 0 ? (
+                                    {filteredUsers.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={5}
-                                                className="px-4 py-10 text-center text-muted-foreground"
+                                                className="px-5 py-12 text-center text-muted-foreground"
                                             >
-                                                Belum ada data pengguna.
+                                                {users.length === 0
+                                                    ? 'Belum ada data pengguna.'
+                                                    : 'Tidak ada pengguna yang cocok dengan pencarian.'}
                                             </td>
                                         </tr>
                                     ) : (
-                                        users.map((user) => {
+                                        filteredUsers.map((user) => {
                                             const isSelf =
                                                 user.id === auth.user.id;
                                             const isToggling =
@@ -193,39 +281,55 @@ export default function UsersIndex({ users, roles }: Props) {
                                                     key={user.id}
                                                     className="transition-colors hover:bg-muted/30"
                                                 >
-                                                    <td className="px-4 py-3 font-medium">
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <span>
-                                                                {user.name}
-                                                            </span>
-                                                            {isSelf && (
-                                                                <Badge variant="outline">
-                                                                    Akun Anda
-                                                                </Badge>
-                                                            )}
+                                                    <td className="px-5 py-3.5 font-medium">
+                                                        <div className="flex items-center gap-3">
+                                                            <div
+                                                                className={cn(
+                                                                    'flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
+                                                                    user.role ===
+                                                                        'super_admin'
+                                                                        ? 'border-pastel-lavender-border bg-pastel-lavender text-pastel-lavender-foreground'
+                                                                        : 'border-pastel-sky-border bg-pastel-sky text-pastel-sky-foreground',
+                                                                )}
+                                                            >
+                                                                {getInitials(
+                                                                    user.name,
+                                                                )}
+                                                            </div>
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <span className="text-foreground">
+                                                                    {user.name}
+                                                                </span>
+                                                                {isSelf && (
+                                                                    <Badge variant="amber">
+                                                                        Akun
+                                                                        Anda
+                                                                    </Badge>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-3 text-muted-foreground">
+                                                    <td className="px-5 py-3.5 text-muted-foreground">
                                                         {user.email}
                                                     </td>
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <Badge
                                                             variant={
                                                                 user.role ===
                                                                 'super_admin'
-                                                                    ? 'default'
-                                                                    : 'secondary'
+                                                                    ? 'lavender'
+                                                                    : 'sky'
                                                             }
                                                         >
                                                             {user.role_label}
                                                         </Badge>
                                                     </td>
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <Badge
                                                             variant={
                                                                 user.is_active
-                                                                    ? 'secondary'
-                                                                    : 'destructive'
+                                                                    ? 'mint'
+                                                                    : 'rose'
                                                             }
                                                         >
                                                             {user.is_active
@@ -233,7 +337,7 @@ export default function UsersIndex({ users, roles }: Props) {
                                                                 : 'Nonaktif'}
                                                         </Badge>
                                                     </td>
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <Button
                                                                 variant="outline"
@@ -257,6 +361,12 @@ export default function UsersIndex({ users, roles }: Props) {
                                                                 disabled={
                                                                     isSelf ||
                                                                     isToggling
+                                                                }
+                                                                className={
+                                                                    user.is_active &&
+                                                                    !isSelf
+                                                                        ? 'hover:border-pastel-rose-border hover:bg-pastel-rose hover:text-pastel-rose-foreground'
+                                                                        : undefined
                                                                 }
                                                                 onClick={() =>
                                                                     handleToggleActive(

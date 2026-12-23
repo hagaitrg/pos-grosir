@@ -28,6 +28,7 @@ Aplikasi Laravel 13 + Inertia v3 (React + TypeScript) untuk mengelola workflow k
   - Logika bisnis inti dan yang dipakai ulang (mutasi stok, pencatatan transaksi, perhitungan HPP, rekonsiliasi harian, rekap periode) ditaruh di class khusus (`app/Actions/` atau `app/Services/`) atau Model, bukan di controller.
   - Gunakan PHP Backed Enum (dengan key `TitleCase`) untuk nilai tetap seperti tipe mutasi stok, kategori arus kas, metode pembayaran, status transaksi, status rekonsiliasi, dan satuan grosir.
   - Untuk frontend React + Inertia v3, gunakan route helper Wayfinder (`@/actions/` atau `@/routes/`) daripada hardcode URL.
+  - Seluruh halaman dan komponen UI WAJIB mengikuti panduan visual **Warm Ledger Pastel** di `docs/design-guide.md` (ramah mata, warna pastel semantik, `tabular-nums` untuk angka/nominal, tanpa gradient neon/glassmorphism/emoji dekoratif/AI slop).
 
 ## Cara Kerja
 - Baca file terkait sebelum mengubahnya agar mengikuti pola yang sudah ada.

@@ -1,9 +1,10 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Scale, Search, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
-import Heading from '@/components/heading';
+import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,6 +40,7 @@ export default function UnitsIndex({ units }: Props) {
     const canManage =
         auth?.permissions?.includes('manage_master_data') ?? false;
 
+    const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<UnitRow | null>(null);
     const [deletingItem, setDeletingItem] = useState<UnitRow | null>(null);
@@ -53,6 +55,25 @@ export default function UnitsIndex({ units }: Props) {
 
     const { data, setData, processing, errors, reset, clearErrors, transform } =
         form;
+
+    const fixedConversionCount = units.filter(
+        (u) => u.default_conversion_factor !== null,
+    ).length;
+    const flexibleCount = units.length - fixedConversionCount;
+
+    const filteredUnits = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        if (keyword === '') {
+            return units;
+        }
+
+        return units.filter(
+            (unit) =>
+                unit.name.toLowerCase().includes(keyword) ||
+                unit.code.toLowerCase().includes(keyword),
+        );
+    }, [units, search]);
 
     function openCreateDialog(): void {
         setEditingItem(null);
@@ -131,81 +152,130 @@ export default function UnitsIndex({ units }: Props) {
         <>
             <Head title="Satuan Grosir" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title="Satuan Grosir"
-                        description="Kelola satuan jual/beli grosir seperti Pcs, 1/2 Lusin, Lusin, Dus, Pak, atau Bal."
-                    />
+            <div className="flex flex-1 flex-col gap-6 p-5 md:p-6">
+                <PageHeader
+                    title="Satuan Grosir"
+                    description="Kelola satuan jual/beli grosir seperti Pcs, 1/2 Lusin, Lusin, Dus, Pak, atau Bal."
+                    icon={Scale}
+                    tone="sky"
+                    action={
+                        canManage ? (
+                            <Button onClick={openCreateDialog}>
+                                <Plus className="size-4" />
+                                Tambah Satuan
+                            </Button>
+                        ) : undefined
+                    }
+                />
 
-                    {canManage && (
-                        <Button onClick={openCreateDialog}>
-                            <Plus className="size-4" />
-                            Tambah Satuan
-                        </Button>
-                    )}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                        label="Total Satuan"
+                        value={units.length}
+                        tone="neutral"
+                    />
+                    <StatCard
+                        label="Konversi Tetap"
+                        value={fixedConversionCount}
+                        hint="mis. Pcs, Lusin"
+                        tone="sky"
+                    />
+                    <StatCard
+                        label="Sesuai per Barang"
+                        value={flexibleCount}
+                        hint="mis. Dus, Pak"
+                        tone="amber"
+                    />
                 </div>
 
-                <Card className="py-0">
+                <Card className="gap-0 border-border/80 py-0 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari nama atau kode satuan..."
+                                className="pl-9"
+                            />
+                        </div>
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                            {filteredUnits.length} data ditampilkan
+                        </span>
+                    </div>
+
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-border/70 bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                        <th className="px-4 py-3">
+                                    <tr className="border-b border-border/70 bg-muted/35 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                        <th className="px-5 py-3">
                                             Nama Satuan
                                         </th>
-                                        <th className="px-4 py-3">Kode</th>
-                                        <th className="px-4 py-3">
+                                        <th className="px-5 py-3">Kode</th>
+                                        <th className="px-5 py-3">
                                             Konversi Default
                                         </th>
-                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-5 py-3">Status</th>
                                         {canManage && (
-                                            <th className="px-4 py-3 text-right">
+                                            <th className="px-5 py-3 text-right">
                                                 Aksi
                                             </th>
                                         )}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/60">
-                                    {units.length === 0 ? (
+                                    {filteredUnits.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={canManage ? 5 : 4}
-                                                className="px-4 py-10 text-center text-muted-foreground"
+                                                className="px-5 py-12 text-center text-muted-foreground"
                                             >
-                                                Belum ada data satuan grosir.
+                                                {units.length === 0
+                                                    ? 'Belum ada data satuan grosir.'
+                                                    : 'Tidak ada satuan yang cocok dengan pencarian.'}
                                             </td>
                                         </tr>
                                     ) : (
-                                        units.map((unit) => (
+                                        filteredUnits.map((unit) => (
                                             <tr
                                                 key={unit.id}
                                                 className="transition-colors hover:bg-muted/30"
                                             >
-                                                <td className="px-4 py-3 font-medium">
+                                                <td className="px-5 py-3.5 font-medium text-foreground">
                                                     {unit.name}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
-                                                        variant="outline"
+                                                        variant="sky"
                                                         className="font-mono"
                                                     >
                                                         {unit.code}
                                                     </Badge>
                                                 </td>
-                                                <td className="px-4 py-3 text-muted-foreground">
+                                                <td className="px-5 py-3.5 tabular-nums">
                                                     {unit.default_conversion_factor !==
-                                                    null
-                                                        ? `${unit.default_conversion_factor} satuan dasar`
-                                                        : 'Sesuai per barang'}
+                                                    null ? (
+                                                        <span className="text-foreground">
+                                                            {
+                                                                unit.default_conversion_factor
+                                                            }{' '}
+                                                            <span className="text-muted-foreground">
+                                                                satuan dasar
+                                                            </span>
+                                                        </span>
+                                                    ) : (
+                                                        <Badge variant="amber">
+                                                            Sesuai per barang
+                                                        </Badge>
+                                                    )}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <Badge
                                                         variant={
                                                             unit.is_active
-                                                                ? 'secondary'
-                                                                : 'outline'
+                                                                ? 'mint'
+                                                                : 'rose'
                                                         }
                                                     >
                                                         {unit.is_active
@@ -214,7 +284,7 @@ export default function UnitsIndex({ units }: Props) {
                                                     </Badge>
                                                 </td>
                                                 {canManage && (
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-5 py-3.5">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <Button
                                                                 variant="outline"
@@ -231,13 +301,14 @@ export default function UnitsIndex({ units }: Props) {
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
+                                                                className="hover:border-pastel-rose-border hover:bg-pastel-rose hover:text-pastel-rose-foreground"
                                                                 onClick={() =>
                                                                     setDeletingItem(
                                                                         unit,
                                                                     )
                                                                 }
                                                             >
-                                                                <Trash2 className="size-3.5 text-destructive" />
+                                                                <Trash2 className="size-3.5" />
                                                                 Hapus
                                                             </Button>
                                                         </div>
