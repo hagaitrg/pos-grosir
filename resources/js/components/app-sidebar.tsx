@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     LayoutGrid,
+    Package,
     Scale,
     ShieldCheck,
     Tags,
@@ -27,11 +29,15 @@ import { index as masterCashCategoriesIndex } from '@/routes/master/cash-categor
 import { index as masterCategoriesIndex } from '@/routes/master/categories';
 import { index as masterSuppliersIndex } from '@/routes/master/suppliers';
 import { index as masterUnitsIndex } from '@/routes/master/units';
+import { index as productsIndex } from '@/routes/products';
+import { index as stockMovementsIndex } from '@/routes/stock-movements';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
     const { auth } = usePage().props;
     const permissions = auth?.permissions ?? [];
+    const canManageProducts = permissions.includes('manage_products');
+    const canManageStock = permissions.includes('manage_stock');
     const canManageMasterData = permissions.includes('manage_master_data');
     const canManageUsers = permissions.includes('manage_users');
     const canManagePermissions = permissions.includes('manage_permissions');
@@ -42,6 +48,27 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
+    ];
+
+    const operationalNavItems: NavItem[] = [
+        ...(canManageProducts
+            ? [
+                  {
+                      title: 'Daftar Barang',
+                      href: productsIndex(),
+                      icon: Package,
+                  },
+              ]
+            : []),
+        ...(canManageStock
+            ? [
+                  {
+                      title: 'Mutasi Stok',
+                      href: stockMovementsIndex(),
+                      icon: ArrowLeftRight,
+                  },
+              ]
+            : []),
     ];
 
     const masterNavItems: NavItem[] = [
@@ -104,6 +131,9 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} label="Utama" />
+                {operationalNavItems.length > 0 && (
+                    <NavMain items={operationalNavItems} label="Operasional" />
+                )}
                 {canManageMasterData && (
                     <NavMain items={masterNavItems} label="Master Data" />
                 )}

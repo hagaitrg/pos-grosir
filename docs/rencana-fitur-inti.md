@@ -296,7 +296,7 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
 - [x] Buat Enum `StockMovementType` (`In`, `Out`, `Adjustment`, `VoidReversal`).
 - [x] Implementasikan `SaveProductWithUnitsAction`, `UpdateProductPricingAction`, dan `RecordStockMovementAction` (`DB::transaction()` + `lockForUpdate()`, konversi satuan ke satuan dasar integer).
 - [x] Buat `ProductPolicy`, `StockMovementPolicy`, FormRequest, dan Controller (`ProductController`, `ProductPriceHistoryController`, `StockMovementController`).
-- [ ] Buat halaman Inertia React untuk Daftar Barang & Multi-Satuan (`Pcs`, `1/2 Lusin`, `Lusin`, `Dus`), Form Perubahan Harga + Riwayat Harga, serta Form Stok Masuk/Penyesuaian.
+- [x] Buat halaman Inertia React untuk Daftar Barang & Multi-Satuan (`Pcs`, `1/2 Lusin`, `Lusin`, `Dus`), Form Perubahan Harga + Riwayat Harga, serta Form Stok Masuk/Penyesuaian.
 - [x] **Test Pest**:
   - Admin & Super Admin bisa tambah/ubah barang dengan multi-satuan (mis. `Pcs = 1`, `1/2 Lusin = 6`, `Lusin = 12`, `Dus = 24`).
   - Perubahan `base_cost_price` atau `product_units.selling_price` otomatis mencatat `ProductPriceHistory` beserta pelaku & alasan.

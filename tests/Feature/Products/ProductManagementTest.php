@@ -25,12 +25,12 @@ test('admin can create and update product with multi-unit wholesale pricing and 
     $this->actingAs($admin)
         ->get(route('products.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('products/index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('products/index'));
 
     $this->actingAs($admin)
         ->get(route('products.create'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('products/create', false));
+        ->assertInertia(fn (Assert $page) => $page->component('products/create'));
 
     $this->actingAs($admin)
         ->post(route('products.store'), [
@@ -71,7 +71,7 @@ test('admin can create and update product with multi-unit wholesale pricing and 
     $this->actingAs($admin)
         ->get(route('products.edit', $product))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('products/edit', false));
+        ->assertInertia(fn (Assert $page) => $page->component('products/edit'));
 
     // Update cost price and only Pcs selling price (others unchanged)
     $this->actingAs($admin)
@@ -116,7 +116,7 @@ test('admin can create and update product with multi-unit wholesale pricing and 
         ->get(route('products.price-histories.index', $product))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('products/price-histories', false)
+            ->component('products/price-histories')
             ->has('histories', 7)
         );
 });

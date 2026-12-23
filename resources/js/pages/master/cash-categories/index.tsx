@@ -28,12 +28,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
-import {
-    destroy,
-    index,
-    store,
-    update,
-} from '@/routes/master/cash-categories';
+import { destroy, index, store, update } from '@/routes/master/cash-categories';
 
 type CashFlowTypeValue = 'in' | 'out';
 
@@ -400,7 +395,10 @@ export default function CashCategoriesIndex({ cashCategories, types }: Props) {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <form
+                        onSubmit={handleSubmit}
+                        className="flex flex-col gap-4"
+                    >
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="cash-category-name">
                                 Nama Kategori

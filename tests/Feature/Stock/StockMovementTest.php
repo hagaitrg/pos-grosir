@@ -33,7 +33,7 @@ test('stock in using dus converts accurately into base unit stock ledger', funct
     $this->actingAs($admin)
         ->get(route('stock-movements.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('stock-movements/index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('stock-movements/index'));
 
     $this->actingAs($admin)
         ->post(route('stock-movements.store'), [
