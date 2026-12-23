@@ -16,9 +16,15 @@ use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\VoidCashTransactionController;
 use App\Http\Controllers\VoidSaleController;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', function (Request $request): RedirectResponse {
+    return $request->user() !== null
+        ? to_route('dashboard')
+        : to_route('login');
+})->name('home');
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
