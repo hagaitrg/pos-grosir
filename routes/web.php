@@ -8,7 +8,9 @@ use App\Http\Controllers\Master\SupplierController;
 use App\Http\Controllers\Master\UnitController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceHistoryController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\VoidSaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -36,6 +38,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
     Route::get('stock-movements', [StockMovementController::class, 'index'])->name('stock-movements.index');
     Route::post('stock-movements', [StockMovementController::class, 'store'])->name('stock-movements.store');
+
+    Route::resource('sales', SaleController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('sales/{sale}/void', VoidSaleController::class)->name('sales.void');
 });
 
 require __DIR__.'/settings.php';

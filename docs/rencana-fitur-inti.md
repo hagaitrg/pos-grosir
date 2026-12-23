@@ -305,12 +305,12 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
   - User tanpa permission `ManageProducts` / `ManageStock` mendapat `403`.
 
 ### Langkah 4 — Pencatatan Penjualan & Integrasi Otomatis Stok + Kas (Void + Input Ulang)
-- [ ] Buat migration & Model + Factory untuk `Sale`, `SaleItem`, dan `CashTransaction` (termasuk tabel enum `PaymentMethod`, `TransactionStatus`, `CashTransactionStatus`, `CashFlowType`).
-- [ ] Implementasikan `CreateSaleAction` (lock semua produk terurut ID ascending, validasi stok dasar cukup, hitung subtotal/HPP/profit dari snapshot satuan saat transaksi, catat `StockMovement` `out`, catat `CashTransaction` `in`).
-- [ ] Implementasikan `VoidSaleAction` (tandai `voided` + alasan, kembalikan stok lewat `StockMovement` `void_reversal`, tandai `CashTransaction` terkait menjadi `voided`).
-- [ ] Buat `SalePolicy`, FormRequest, `SaleController` (`index`, `create`, `store`, `show`), dan `VoidSaleController` (`__invoke`).
-- [ ] Buat UI Kasir/Penjualan di React (pilih barang + pilih satuan `Pcs` / `1/2 Lusin` / `Lusin` / `Dus`, pilih metode bayar `Tunai` atau `Transfer Bank`, halaman detail nota & tombol Void dengan input alasan).
-- [ ] **Test Pest**:
+- [x] Buat migration & Model + Factory untuk `Sale`, `SaleItem`, dan `CashTransaction` (termasuk tabel enum `PaymentMethod`, `TransactionStatus`, `CashTransactionStatus`, `CashFlowType`).
+- [x] Implementasikan `CreateSaleAction` (lock semua produk terurut ID ascending, validasi stok dasar cukup, hitung subtotal/HPP/profit dari snapshot satuan saat transaksi, catat `StockMovement` `out`, catat `CashTransaction` `in`).
+- [x] Implementasikan `VoidSaleAction` (tandai `voided` + alasan, kembalikan stok lewat `StockMovement` `void_reversal`, tandai `CashTransaction` terkait menjadi `voided`).
+- [x] Buat `SalePolicy`, FormRequest, `SaleController` (`index`, `create`, `store`, `show`), dan `VoidSaleController` (`__invoke`).
+- [x] Buat UI Kasir/Penjualan di React (pilih barang + pilih satuan `Pcs` / `1/2 Lusin` / `Lusin` / `Dus`, pilih metode bayar `Tunai` atau `Transfer Bank`, halaman detail nota & tombol Void dengan input alasan).
+- [x] **Test Pest**:
   - Penjualan multi-satuan (mis. 1 `1/2 Lusin` + 2 `Pcs`) memotong stok dasar tepat `8 Pcs`, menyimpan snapshot harga & HPP, dan otomatis membuat 1 `CashTransaction` tipe `in`.
   - Mengubah harga jual/HPP master barang setelah penjualan **tidak** mengubah `total_cost` maupun `gross_profit` penjualan lama.
   - Jika salah satu item di keranjang stoknya kurang, seluruh transaksi rollback (stok, nota, dan kas tidak tersimpan sebagian).
