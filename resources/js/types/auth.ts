@@ -1,7 +1,22 @@
+export type UserRole = 'super_admin' | 'admin';
+
+export type PermissionKey =
+    | 'manage_permissions'
+    | 'manage_users'
+    | 'manage_master_data'
+    | 'view_reports'
+    | 'manage_products'
+    | 'manage_stock'
+    | 'manage_sales'
+    | 'manage_cash_flows'
+    | 'manage_reconciliation';
+
 export type User = {
     id: number;
     name: string;
     email: string;
+    role: UserRole;
+    is_active: boolean;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -12,6 +27,7 @@ export type User = {
 
 export type Auth = {
     user: User;
+    permissions: PermissionKey[];
 };
 
 export type Passkey = {
