@@ -3,12 +3,14 @@
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\CashTransactionController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\CashCategoryController;
 use App\Http\Controllers\Master\CategoryController;
 use App\Http\Controllers\Master\SupplierController;
 use App\Http\Controllers\Master\UnitController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceHistoryController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\VoidCashTransactionController;
@@ -18,7 +20,8 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 
     Route::get('admin/permissions', [RolePermissionController::class, 'index'])->name('admin.permissions.index');
     Route::put('admin/permissions', [RolePermissionController::class, 'update'])->name('admin.permissions.update');
