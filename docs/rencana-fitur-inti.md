@@ -282,10 +282,10 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
   - Route `/register` mengembalikan `404` / nonaktif, dan `pos:create-super-admin` berhasil membuat Super Admin.
 
 ### Langkah 2 — Manajemen User Admin & Master Data (Super Admin Only)
-- [ ] Buat migration, Model, Factory, Seeder, Policy, FormRequest, dan Controller untuk `Category`, `Unit`, `CashCategory`, dan `Supplier`.
-- [ ] Buat `UserManagementController` + `UserPolicy` + `FormRequest` (`StoreAdminUserRequest`, `UpdateAdminUserRequest`) agar Super Admin bisa membuat/edit/nonaktifkan user Admin (dengan proteksi anti self-deactivation & Super Admin terakhir).
-- [ ] Buat halaman Inertia React untuk Manajemen User (`/admin/users`) dan Master Data (`/master/categories`, `/master/units`, `/master/cash-categories`, `/master/suppliers`), plus perbarui navigasi `app-sidebar.tsx` sesuai permission.
-- [ ] **Test Pest**:
+- [x] Buat migration, Model, Factory, Seeder, Policy, FormRequest, dan Controller untuk `Category`, `Unit`, `CashCategory`, dan `Supplier`.
+- [x] Buat `UserManagementController` + `UserPolicy` + `FormRequest` (`StoreAdminUserRequest`, `UpdateAdminUserRequest`) agar Super Admin bisa membuat/edit/nonaktifkan user Admin (dengan proteksi anti self-deactivation & Super Admin terakhir).
+- [x] Buat halaman Inertia React untuk Manajemen User (`/admin/users`) dan Master Data (`/master/categories`, `/master/units`, `/master/cash-categories`, `/master/suppliers`), plus perbarui navigasi `app-sidebar.tsx` sesuai permission.
+- [x] **Test Pest**:
   - Super Admin dapat CRUD user Admin dan seluruh master data.
   - Admin ditolak (`403`) saat mengakses endpoint CRUD user maupun create/update/delete master data.
   - Super Admin tidak dapat menonaktifkan akunnya sendiri atau Super Admin terakhir.

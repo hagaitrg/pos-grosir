@@ -63,10 +63,6 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            if ($user->isSuperAdmin()) {
-                return true;
-            }
-
             return null;
         });
 

@@ -1,7 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Lock, ShieldCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
-import Heading from '@/components/heading';
+import { PageHeader } from '@/components/page-header';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 import { index, update } from '@/routes/admin/permissions';
 import type { PermissionKey, UserRole } from '@/types';
 
@@ -87,15 +88,17 @@ export default function Permissions({
         <>
             <Head title="Konfigurasi Hak Akses" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <Heading
+            <div className="flex flex-1 flex-col gap-6 p-5 md:p-6">
+                <PageHeader
                     title="Konfigurasi Hak Akses"
                     description="Atur izin akses yang dapat digunakan oleh role Admin. Perubahan akan langsung berlaku tanpa perlu login ulang."
+                    icon={ShieldCheck}
+                    tone="lavender"
                 />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <form onSubmit={handleSubmit} className="lg:col-span-2">
-                        <Card>
+                        <Card className="border-border/80 shadow-xs">
                             <CardHeader>
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex flex-col gap-1.5">
@@ -108,7 +111,10 @@ export default function Permissions({
                                             {targetRole.label}.
                                         </CardDescription>
                                     </div>
-                                    <Badge variant="secondary">
+                                    <Badge
+                                        variant="sky"
+                                        className="tabular-nums"
+                                    >
                                         {data.permissions.length} dari{' '}
                                         {permissions.length} aktif
                                     </Badge>
@@ -129,7 +135,7 @@ export default function Permissions({
                                             {groupIndex > 0 && <Separator />}
 
                                             <div className="flex flex-col gap-1">
-                                                <h3 className="text-sm font-medium text-foreground">
+                                                <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                                     {group}
                                                 </h3>
                                             </div>
@@ -147,7 +153,12 @@ export default function Permissions({
                                                             key={
                                                                 permission.value
                                                             }
-                                                            className="flex items-start justify-between gap-4 rounded-lg border border-border/70 p-4 transition-colors hover:bg-muted/40"
+                                                            className={cn(
+                                                                'flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors',
+                                                                isChecked
+                                                                    ? 'border-pastel-mint-border bg-pastel-mint/35'
+                                                                    : 'border-border/80 bg-card hover:bg-muted/40',
+                                                            )}
                                                         >
                                                             <div className="flex items-start gap-3">
                                                                 <Checkbox
@@ -190,7 +201,7 @@ export default function Permissions({
                                                             <Badge
                                                                 variant={
                                                                     isChecked
-                                                                        ? 'default'
+                                                                        ? 'mint'
                                                                         : 'outline'
                                                                 }
                                                                 className="shrink-0"
@@ -208,7 +219,7 @@ export default function Permissions({
                                 )}
                             </CardContent>
 
-                            <CardFooter className="flex justify-end gap-3 border-t border-border/60 pt-6">
+                            <CardFooter className="flex justify-end gap-3 border-t border-border/70 pt-5">
                                 <Button
                                     type="submit"
                                     disabled={processing}
@@ -221,29 +232,33 @@ export default function Permissions({
                         </Card>
                     </form>
 
-                    <Card className="h-fit">
+                    <Card className="h-fit border-pastel-lavender-border/80 shadow-xs">
                         <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <ShieldCheck className="size-5 text-primary" />
-                                <CardTitle>Role Super Admin</CardTitle>
+                            <div className="flex items-center justify-between gap-2">
+                                <CardTitle className="text-base">
+                                    Role Super Admin
+                                </CardTitle>
+                                <Badge variant="lavender">
+                                    <Lock className="size-3" />
+                                    Terkunci Penuh
+                                </Badge>
                             </div>
                             <CardDescription>
                                 Super Admin selalu memiliki akses penuh ke
-                                seluruh fitur dan tidak dapat dibatasi untuk
-                                mencegah penguncian sistem.
+                                seluruh fitur untuk mencegah penguncian sistem.
                             </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="flex flex-col gap-3">
+                        <CardContent className="flex flex-col gap-2.5">
                             {superAdminPermissions.map((permission) => (
                                 <div
                                     key={permission.value}
-                                    className="flex items-center justify-between gap-2 text-sm"
+                                    className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-sm"
                                 >
                                     <span className="text-foreground">
                                         {permission.label}
                                     </span>
-                                    <Lock className="size-3.5 shrink-0 text-muted-foreground" />
+                                    <Lock className="size-3.5 shrink-0 text-pastel-lavender-foreground" />
                                 </div>
                             ))}
                         </CardContent>
