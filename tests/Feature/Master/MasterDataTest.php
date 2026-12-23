@@ -46,7 +46,7 @@ test('super admin can crud categories, units, cash categories, and suppliers', f
     $this->actingAs($superAdmin)
         ->get(route('master.categories.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('master/categories/index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('master/categories/index'));
 
     $this->actingAs($superAdmin)
         ->post(route('master.categories.store'), [
@@ -79,7 +79,7 @@ test('super admin can crud categories, units, cash categories, and suppliers', f
     $this->actingAs($superAdmin)
         ->get(route('master.units.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('master/units/index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('master/units/index'));
 
     $this->actingAs($superAdmin)
         ->post(route('master.units.store'), [
@@ -114,7 +114,7 @@ test('super admin can crud categories, units, cash categories, and suppliers', f
     $this->actingAs($superAdmin)
         ->get(route('master.cash-categories.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('master/cash-categories/index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('master/cash-categories/index'));
 
     $this->actingAs($superAdmin)
         ->post(route('master.cash-categories.store'), [
@@ -150,7 +150,7 @@ test('super admin can crud categories, units, cash categories, and suppliers', f
     $this->actingAs($superAdmin)
         ->get(route('master.suppliers.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('master/suppliers/index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('master/suppliers/index'));
 
     $this->actingAs($superAdmin)
         ->post(route('master.suppliers.store'), [

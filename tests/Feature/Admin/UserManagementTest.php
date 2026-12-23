@@ -12,7 +12,7 @@ test('super admin can list, create, update, and toggle active status of admin us
         ->get(route('admin.users.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/users/index', false)
+            ->component('admin/users/index')
             ->has('users', 1)
             ->has('roles', 2)
         );

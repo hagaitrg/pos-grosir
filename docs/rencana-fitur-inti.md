@@ -284,7 +284,7 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
 ### Langkah 2 — Manajemen User Admin & Master Data (Super Admin Only)
 - [x] Buat migration, Model, Factory, Seeder, Policy, FormRequest, dan Controller untuk `Category`, `Unit`, `CashCategory`, dan `Supplier`.
 - [x] Buat `UserManagementController` + `UserPolicy` + `FormRequest` (`StoreAdminUserRequest`, `UpdateAdminUserRequest`) agar Super Admin bisa membuat/edit/nonaktifkan user Admin (dengan proteksi anti self-deactivation & Super Admin terakhir).
-- [ ] Buat halaman Inertia React untuk Manajemen User (`/admin/users`) dan Master Data (`/master/categories`, `/master/units`, `/master/cash-categories`, `/master/suppliers`), plus perbarui navigasi `app-sidebar.tsx` sesuai permission.
+- [x] Buat halaman Inertia React untuk Manajemen User (`/admin/users`) dan Master Data (`/master/categories`, `/master/units`, `/master/cash-categories`, `/master/suppliers`), plus perbarui navigasi `app-sidebar.tsx` sesuai permission.
 - [x] **Test Pest**:
   - Super Admin dapat CRUD user Admin dan seluruh master data.
   - Admin ditolak (`403`) saat mengakses endpoint CRUD user maupun create/update/delete master data.
