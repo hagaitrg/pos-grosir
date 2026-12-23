@@ -6,6 +6,9 @@ use App\Http\Controllers\Master\CashCategoryController;
 use App\Http\Controllers\Master\CategoryController;
 use App\Http\Controllers\Master\SupplierController;
 use App\Http\Controllers\Master\UnitController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductPriceHistoryController;
+use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -27,6 +30,12 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::resource('cash-categories', CashCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('suppliers', SupplierController::class)->only(['index', 'store', 'update', 'destroy']);
     });
+
+    Route::resource('products', ProductController::class)->except(['show']);
+    Route::get('products/{product}/price-histories', [ProductPriceHistoryController::class, 'index'])->name('products.price-histories.index');
+
+    Route::get('stock-movements', [StockMovementController::class, 'index'])->name('stock-movements.index');
+    Route::post('stock-movements', [StockMovementController::class, 'store'])->name('stock-movements.store');
 });
 
 require __DIR__.'/settings.php';

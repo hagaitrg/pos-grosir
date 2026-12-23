@@ -292,12 +292,12 @@ Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --co
   - Validasi kode unik satuan (`units.code`), slug kategori, dan validasi Bahasa Indonesia bekerja.
 
 ### Langkah 3 — CRUD Barang, Multi-Satuan Grosir, Riwayat Harga & Mutasi Stok
-- [ ] Buat migration & Model + Factory untuk `Product`, `ProductUnit`, `ProductPriceHistory`, dan `StockMovement`.
-- [ ] Buat Enum `StockMovementType` (`In`, `Out`, `Adjustment`, `VoidReversal`).
-- [ ] Implementasikan `SaveProductWithUnitsAction`, `UpdateProductPricingAction`, dan `RecordStockMovementAction` (`DB::transaction()` + `lockForUpdate()`, konversi satuan ke satuan dasar integer).
-- [ ] Buat `ProductPolicy`, `StockMovementPolicy`, FormRequest, dan Controller (`ProductController`, `ProductPriceHistoryController`, `StockMovementController`).
+- [x] Buat migration & Model + Factory untuk `Product`, `ProductUnit`, `ProductPriceHistory`, dan `StockMovement`.
+- [x] Buat Enum `StockMovementType` (`In`, `Out`, `Adjustment`, `VoidReversal`).
+- [x] Implementasikan `SaveProductWithUnitsAction`, `UpdateProductPricingAction`, dan `RecordStockMovementAction` (`DB::transaction()` + `lockForUpdate()`, konversi satuan ke satuan dasar integer).
+- [x] Buat `ProductPolicy`, `StockMovementPolicy`, FormRequest, dan Controller (`ProductController`, `ProductPriceHistoryController`, `StockMovementController`).
 - [ ] Buat halaman Inertia React untuk Daftar Barang & Multi-Satuan (`Pcs`, `1/2 Lusin`, `Lusin`, `Dus`), Form Perubahan Harga + Riwayat Harga, serta Form Stok Masuk/Penyesuaian.
-- [ ] **Test Pest**:
+- [x] **Test Pest**:
   - Admin & Super Admin bisa tambah/ubah barang dengan multi-satuan (mis. `Pcs = 1`, `1/2 Lusin = 6`, `Lusin = 12`, `Dus = 24`).
   - Perubahan `base_cost_price` atau `product_units.selling_price` otomatis mencatat `ProductPriceHistory` beserta pelaku & alasan.
   - Stok masuk dalam satuan `Dus` (`2 Dus * 24`) menambah `products.stock` sebanyak `+48` satuan dasar.
