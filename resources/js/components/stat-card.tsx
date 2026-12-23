@@ -50,12 +50,12 @@ export function StatCard({ label, value, hint, tone = 'neutral' }: Props) {
                 />
                 <span>{label}</span>
             </div>
-            <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            <div className="flex flex-col gap-0.5">
+                <span className="truncate text-2xl font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums">
                     {value}
                 </span>
                 {hint && (
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="truncate text-xs text-muted-foreground tabular-nums">
                         {hint}
                     </span>
                 )}
