@@ -265,15 +265,15 @@ Seluruh route di bawah middleware `['auth', 'verified', 'active']` dan diakses d
 Setiap langkah di bawah wajib diakhiri dengan pengecekan: `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, `composer types:check`, serta `npm run types:check` & `npm run check` (bila menyentuh frontend).
 
 ### Langkah 1 — Fondasi Timezone, Matikan Register Publik, Role & Sistem Hak Akses
-- [ ] Ubah `timezone` ke `Asia/Jakarta` dan `locale` ke `id` di `config/app.php`.
-- [ ] Nonaktifkan `Features::registration()` di `config/fortify.php` serta sesuaikan test autentikasi terkait (`tests/Feature/Auth/RegistrationTest.php` agar route `/register` tidak terbuka publik).
-- [ ] Buat migration penambahan kolom `role` dan `is_active` pada tabel `users`, serta tabel `role_permissions`.
-- [ ] Buat Enum `UserRole` & `Permission`, model `RolePermission`, update model `User` + `UserFactory` (state `superAdmin()`, `admin()`, `inactive()`).
-- [ ] Buat `PermissionService`, `Gate::before` di `AppServiceProvider`, middleware `EnsureUserIsActive`, dan `RolePermissionPolicy`.
-- [ ] Bagikan `auth.permissions` dan `auth.user.role` di `HandleInertiaRequests` serta lengkapi tipe TypeScript di `resources/js/types/auth.ts`.
-- [ ] Buat command `pos:create-super-admin` dan `RolePermissionSeeder` / `DatabaseSeeder` untuk akun awal & default permission.
-- [ ] Buat UI konfigurasi hak akses (`GET /admin/permissions`, `PUT /admin/permissions`) khusus Super Admin dengan `RolePermissionController` + `FormRequest`.
-- [ ] **Test Pest**:
+- [x] Ubah `timezone` ke `Asia/Jakarta` dan `locale` ke `id` di `config/app.php`.
+- [x] Nonaktifkan `Features::registration()` di `config/fortify.php` serta sesuaikan test autentikasi terkait (`tests/Feature/Auth/RegistrationTest.php` agar route `/register` tidak terbuka publik).
+- [x] Buat migration penambahan kolom `role` dan `is_active` pada tabel `users`, serta tabel `role_permissions`.
+- [x] Buat Enum `UserRole` & `Permission`, model `RolePermission`, update model `User` + `UserFactory` (state `superAdmin()`, `admin()`, `inactive()`).
+- [x] Buat `PermissionService`, `Gate::before` di `AppServiceProvider`, middleware `EnsureUserIsActive`, dan `RolePermissionPolicy`.
+- [x] Bagikan `auth.permissions` dan `auth.user.role` di `HandleInertiaRequests` serta lengkapi tipe TypeScript di `resources/js/types/auth.ts`.
+- [x] Buat command `pos:create-super-admin` dan `RolePermissionSeeder` / `DatabaseSeeder` untuk akun awal & default permission.
+- [x] Buat UI konfigurasi hak akses (`GET /admin/permissions`, `PUT /admin/permissions`) khusus Super Admin dengan `RolePermissionController` + `FormRequest`.
+- [x] **Test Pest**:
   - Super Admin memiliki akses penuh.
   - Admin hanya memiliki permission sesuai konfigurasi `role_permissions`.
   - Perubahan toggle permission oleh Super Admin langsung berlaku untuk Admin.
