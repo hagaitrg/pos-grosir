@@ -193,4 +193,4 @@ php artisan pos:verify-stock-ledger
 
 ## Lisensi
 
-Project ini dilisensikan di bawah [MIT License](https://opensource.org/licenses/MIT).
+Project ini dilisensikan di bawah [MIT License](LICENSE).
